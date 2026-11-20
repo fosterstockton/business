@@ -24,6 +24,27 @@ npm install
 npm run dev
 ```
 
+The Astro development server serves the static site at `http://localhost:4321`.
+
+To run the built site with the local Cloudflare Pages Functions runtime:
+```bash
+npm run build
+npm run dev:pages
+```
+
+Wrangler serves the `dist` directory and loads the local-only D1 binding from
+`wrangler.jsonc`. The Pages Functions runtime is available at
+`http://localhost:8788`. If you want to initialize the migration in Wrangler's
+local D1 storage, run:
+```bash
+npx wrangler d1 migrations apply northmark-local --local
+```
+
+This migration command uses local storage only; it does not create or modify a
+Cloudflare D1 database. `.dev.vars.example` lists variable names for future
+local Functions work. Copy it to `.dev.vars` only when local variables are
+needed; `.dev.vars` is ignored by Git.
+
 ## Production build
 ```bash
 npm run build
