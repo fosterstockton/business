@@ -4,13 +4,16 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
+    "dev:pages": "wrangler pages dev dist",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/tailwind": "^5.1.5",
-    "astro": "^5.7.0",
-    "tailwindcss": "^3.4.17"
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.13",
+    "tailwindcss": "4.3.5"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "wrangler": "^4.165.0"
+  }
 }
