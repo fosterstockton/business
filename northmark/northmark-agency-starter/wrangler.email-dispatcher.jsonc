@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "northmark-email-dispatcher",
+  "main": "workers/email-dispatcher/index.js",
+  "compatibility_date": "2026-11-19",
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "NORTHMARK_DB",
+      "database_name": "northmark-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

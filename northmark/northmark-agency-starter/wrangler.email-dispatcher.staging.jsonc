@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "northmark-email-dispatcher-staging",
+  "main": "workers/email-dispatcher/staging.js",
+  "compatibility_date": "2026-11-19",
+  "d1_databases": [
+    {
+      "binding": "NORTHMARK_DB",
+      "database_name": "northmark-staging",
+      "database_id": "77fe914f-b872-4e13-945a-649eba271b98",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "EMAIL_DISPATCHER_ENVIRONMENT": "staging",
+    "SITE_URL": "https://staging.northmarkweb.org"
+  }
+}

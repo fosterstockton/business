@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<BaseLayout title="Checkout status | Northmark" description="Return from Stripe Checkout to Northmark.">
+  <Header />
+  <main id="main">
+    <section class="content-wrap py-20 sm:py-28">
+      <p class="eyebrow">Checkout return</p>
+      <h1 class="font-display mt-4 max-w-3xl text-5xl leading-[1.05] sm:text-6xl">Thanks for visiting checkout.</h1>
+      <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600">This page does not confirm a payment. Northmark will verify your order after Stripe sends a signed payment notification. If you have a question about your checkout, please get in touch.</p>
+      <a class="button button-dark mt-8 inline-flex" href="/contact">Contact Northmark <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

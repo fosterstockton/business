@@ -4,9 +4,9 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 
 const plans = [
-  { name: "Starter", build: "$499", monthly: "$79", pages: "Up to 4 pages", updates: "Routine technical maintenance", detail: "A focused starting point for a smaller site." },
-  { name: "Business", build: "$799", monthly: "$129", pages: "Up to 7 pages", updates: "60 minutes of content updates / month", detail: "More room for services, information, and growth.", featured: true },
-  { name: "Professional", build: "$1,199", monthly: "$199", pages: "Up to 10 pages", updates: "Up to 2 hours of content updates / month", detail: "For businesses with more to explain online." }
+  { id: "starter", name: "Starter", build: "$499", monthly: "$79", pages: "Up to 4 pages", updates: "Routine technical maintenance", detail: "A focused starting point for a smaller site." },
+  { id: "business", name: "Business", build: "$799", monthly: "$129", pages: "Up to 7 pages", updates: "60 minutes of content updates / month", detail: "More room for services, information, and growth.", featured: true },
+  { id: "professional", name: "Professional", build: "$1,199", monthly: "$199", pages: "Up to 10 pages", updates: "Up to 2 hours of content updates / month", detail: "For businesses with more to explain online." }
 ];
 ---
 
@@ -25,6 +25,7 @@ const plans = [
     </section>
 
     <section class="content-wrap py-12 sm:py-16">
+      <p id="checkout-status" class="mb-6 min-h-6 text-sm text-slate-600" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => (
           <article class={`flex flex-col rounded-2xl border p-6 sm:p-7 ${plan.featured ? "border-ink bg-ink text-white shadow-soft" : "border-line bg-white"}`}>
@@ -41,7 +42,14 @@ const plans = [
               <li>✓ Contact page layout</li>
               <li>✓ {plan.updates}</li>
             </ul>
-            <a class={`mt-8 block rounded-full px-5 py-3 text-center text-sm font-bold transition hover:-translate-y-0.5 ${plan.featured ? "bg-white text-ink hover:bg-[#f1eee7]" : "bg-ink text-white hover:bg-[#33423e]"}`} href="/contact">Ask about {plan.name} <span aria-hidden="true">→</span></a>
+            <div class="mt-8 grid gap-3">
+              <button class={`rounded-full px-5 py-3 text-center text-sm font-bold transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 ${plan.featured ? "bg-white text-ink hover:bg-[#f1eee7]" : "bg-ink text-white hover:bg-[#33423e]"}`} type="button" data-checkout="package" data-identifier={plan.id}>
+                Buy website package
+              </button>
+              <button class={`rounded-full border px-5 py-3 text-center text-sm font-bold transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 ${plan.featured ? "border-white/40 text-white hover:bg-white/10" : "border-line text-ink hover:bg-paper"}`} type="button" data-checkout="maintenance" data-identifier={plan.id}>
+                Start monthly maintenance
+              </button>
+            </div>
           </article>
         ))}
       </div>
@@ -63,11 +71,80 @@ const plans = [
         <div>
           <p class="eyebrow">Not sure what fits?</p>
           <h2 class="font-display mt-3 text-3xl sm:text-4xl">Start with the site you need today.</h2>
-          <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-600">The project inquiry form is currently a disabled preview and won't send information until connected.</p>
+          <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-600">For custom scope questions or help choosing a package, send us a project inquiry.</p>
         </div>
-        <a class="button button-dark shrink-0" href="/contact">See the inquiry preview <span aria-hidden="true">↗</span></a>
+        <a class="button button-dark shrink-0" href="/contact">Ask about a project <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  const status = document.querySelector<HTMLElement>("#checkout-status");
+  const checkoutButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-checkout]"));
+
+  if (status) {
+    if (new URLSearchParams(window.location.search).get("checkout") === "cancelled") {
+      status.textContent = "Checkout was canceled. No payment confirmation was received; you can try again whenever you're ready.";
+    }
+
+    for (const button of checkoutButtons) {
+      button.addEventListener("click", async () => {
+        const kind = button.dataset.checkout;
+        const identifier = button.dataset.identifier;
+        if (!status || !identifier || (kind !== "package" && kind !== "maintenance")) return;
+
+        for (const item of checkoutButtons) item.disabled = true;
+        status.textContent = "Connecting to secure Stripe Checkout…";
+
+        const storageKey = `northmark-checkout-${kind}-${identifier}`;
+        let requestId;
+        try {
+          requestId = sessionStorage.getItem(storageKey);
+          if (!requestId) {
+            requestId = crypto.randomUUID();
+            sessionStorage.setItem(storageKey, requestId);
+          }
+        } catch {
+          status.textContent = "We couldn't safely prepare checkout. Please try again or contact Northmark.";
+          for (const item of checkoutButtons) item.disabled = false;
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/checkout/${kind}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": requestId
+            },
+            body: JSON.stringify(kind === "package" ? { package: identifier } : { plan: identifier })
+          });
+          const result = await response.json();
+
+          if (!response.ok || typeof result.url !== "string") {
+            if (response.status === 409) sessionStorage.removeItem(storageKey);
+            status.textContent = typeof result.error === "string"
+              ? result.error
+              : "We couldn't start checkout. Please try again or contact Northmark.";
+            return;
+          }
+
+          const checkoutUrl = new URL(result.url);
+          if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.stripe.com") {
+            status.textContent = "We couldn't open secure checkout. Please contact Northmark.";
+            return;
+          }
+
+          sessionStorage.removeItem(storageKey);
+          window.location.assign(checkoutUrl.href);
+        } catch {
+          status.textContent = "We couldn't connect to checkout. Please check your connection and try again.";
+        } finally {
+          for (const item of checkoutButtons) item.disabled = false;
+        }
+      });
+    }
+  }
+</script>

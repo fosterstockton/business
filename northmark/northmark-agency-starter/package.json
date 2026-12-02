@@ -5,12 +5,16 @@
   "scripts": {
     "dev": "astro dev",
     "dev:pages": "wrangler pages dev dist",
+    "dev:dispatcher": "wrangler dev --config wrangler.email-dispatcher.jsonc",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.13",
+    "jose": "^6.2.18",
+    "stripe": "^23.2.0",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {

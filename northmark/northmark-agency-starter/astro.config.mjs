@@ -6,5 +6,5 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
-  site: "https://YOUR-DOMAIN.example"
+  site: process.env.SITE_URL || undefined
 });

@@ -1,0 +1,250 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Project onboarding — Northmark"
+  description="Share your business information and website goals with Northmark."
+>
+  <main class="mx-auto max-w-4xl px-6 py-12 md:py-20">
+    <header class="mb-10">
+      <a class="font-semibold tracking-tight text-stone-900" href="/">northmark<span class="text-[#a64f38]">.</span></a>
+      <p class="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-[#a64f38]">Your next step</p>
+      <h1 class="mt-3 font-serif text-4xl text-stone-900 md:text-5xl">Let’s get to know your business.</h1>
+      <p class="mt-4 max-w-2xl leading-7 text-stone-600">Share what you can now. Your progress saves as you go, and you can return using the private link in your Northmark email.</p>
+    </header>
+
+    <section id="onboarding-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-5 text-red-900" role="alert"></section>
+    <section id="onboarding-app" class="hidden">
+      <p id="order-summary" class="mb-8 rounded-xl bg-[#f6f5f1] p-5 text-sm text-stone-700"></p>
+      <form id="onboarding-form" class="space-y-10">
+        <fieldset class="grid gap-5 rounded-2xl border border-stone-200 p-6 md:grid-cols-2">
+          <legend class="px-2 font-serif text-2xl">Business information</legend>
+          <label class="field">Business name<input name="businessName" maxlength="120" required /></label>
+          <label class="field">Industry<input name="industry" maxlength="100" required /></label>
+          <label class="field md:col-span-2">Business address or service area<input name="businessLocation" maxlength="240" /></label>
+          <label class="field">Phone number<input name="phone" type="tel" maxlength="40" /></label>
+          <label class="field">Business email<input name="businessEmail" type="email" maxlength="254" /></label>
+          <label class="field md:col-span-2">Existing website, if any<input name="existingWebsite" type="url" maxlength="300" placeholder="https://" /></label>
+        </fieldset>
+
+        <fieldset class="grid gap-5 rounded-2xl border border-stone-200 p-6 md:grid-cols-2">
+          <legend class="px-2 font-serif text-2xl">Website direction</legend>
+          <label class="field md:col-span-2">Preferred website name<input name="preferredWebsiteName" maxlength="120" /></label>
+          <label class="field md:col-span-2">Tell us about your business<textarea name="businessDescription" maxlength="3000" rows="4" required></textarea></label>
+          <label class="field md:col-span-2">Services and products<textarea name="servicesProducts" maxlength="3000" rows="4" required></textarea></label>
+          <label class="field md:col-span-2">Who are your customers?<textarea name="targetAudience" maxlength="2000" rows="3" required></textarea></label>
+          <label class="field">Preferred style<textarea name="preferredStyle" maxlength="1000" rows="3" required></textarea></label>
+          <label class="field">Preferred colors<input name="preferredColors" maxlength="300" /></label>
+          <label class="field md:col-span-2">Competitor or inspiration website URLs<textarea name="inspirationWebsites" data-list maxlength="1800" rows="3" placeholder="One HTTPS URL per line"></textarea></label>
+          <label class="field md:col-span-2">Important functionality<textarea name="functionality" maxlength="2000" rows="3"></textarea></label>
+          <fieldset class="md:col-span-2">
+            <legend class="mb-3 text-sm font-semibold">Website pages (choose up to the number included in your package)</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+              {["Home", "About", "Services", "Products", "Gallery", "Testimonials", "FAQ", "Contact", "Booking", "Other"].map((page) => (
+                <label class="flex items-center gap-2 text-sm text-stone-700"><input type="checkbox" name="pages" value={page} />{page}</label>
+              ))}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="grid gap-5 rounded-2xl border border-stone-200 p-6 md:grid-cols-2">
+          <legend class="px-2 font-serif text-2xl">Content and contact</legend>
+          <label class="field md:col-span-2">Social media links<textarea name="socialLinks" data-list maxlength="2400" rows="3" placeholder="One HTTPS URL per line"></textarea></label>
+          <label class="field md:col-span-2">Additional notes<textarea name="additionalNotes" maxlength="3000" rows="4"></textarea></label>
+          <label class="field">Primary contact name<input name="contactName" maxlength="120" required /></label>
+          <label class="field">Preferred contact email<input name="contactEmail" type="email" maxlength="254" required /></label>
+          <label class="field">Preferred communication method
+            <select name="communicationMethod" required>
+              <option value="">Choose one</option><option value="email">Email</option><option value="phone">Phone</option><option value="video">Video call</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <section class="rounded-2xl border border-stone-200 p-6">
+          <h2 class="font-serif text-2xl">Add files</h2>
+          <p class="mt-2 text-sm leading-6 text-stone-600">Upload a logo, photographs, product images, or existing written content. Each file must be 10 MB or less. Accepted types: JPEG, PNG, WebP, PDF, and plain text.</p>
+          <label class="mt-5 block text-sm font-medium">Choose a file<input id="file-input" class="mt-2 block w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" /></label>
+          <p id="file-status" class="mt-3 text-sm text-stone-600" aria-live="polite"></p>
+          <ul id="file-list" class="mt-3 space-y-2 text-sm"></ul>
+        </section>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="save-button" class="rounded-full border border-stone-300 px-6 py-3 font-semibold text-stone-800" type="button">Save progress</button>
+          <button class="rounded-full bg-stone-900 px-6 py-3 font-semibold text-white" type="submit">Submit onboarding</button>
+          <span id="save-status" class="text-sm text-stone-600" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .field { display: grid; gap: .5rem; color: #44403c; font-size: .875rem; font-weight: 600; }
+  .field input, .field textarea, .field select { width: 100%; border: 1px solid #d6d3d1; border-radius: .75rem; background: white; padding: .75rem; color: #292524; font-weight: 400; }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid #a64f38; outline-offset: 2px; }
+</style>
+
+<script>
+  const token = window.location.hash.slice(1);
+  window.history.replaceState(null, "", window.location.pathname);
+  const app = document.querySelector("#onboarding-app");
+  const errorBox = document.querySelector("#onboarding-error");
+  const form = document.querySelector("#onboarding-form");
+  const statusLabel = document.querySelector("#save-status");
+  const fileStatus = document.querySelector("#file-status");
+  const fileList = document.querySelector("#file-list");
+  const packagePageLimits = { starter: 4, business: 7, professional: 10 };
+  let allowedPages = 4;
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove("hidden");
+    app.classList.add("hidden");
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      ...options,
+      headers: { Authorization: `Bearer ${token}`, ...(options.headers ?? {}) },
+      cache: "no-store"
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+    return result;
+  }
+
+  function formData() {
+    const data = {};
+    for (const element of form.elements) {
+      if (!element.name || element.type === "checkbox") continue;
+      if (element.matches("[data-list]")) {
+        data[element.name] = element.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+      } else {
+        data[element.name] = element.value;
+      }
+    }
+    data.pages = Array.from(form.querySelectorAll('input[name="pages"]:checked'), (input) => input.value);
+    return data;
+  }
+
+  function fillForm(data) {
+    for (const [key, value] of Object.entries(data ?? {})) {
+      if (key === "pages" && Array.isArray(value)) {
+        for (const input of form.querySelectorAll('input[name="pages"]')) input.checked = value.includes(input.value);
+      } else {
+        const element = form.elements.namedItem(key);
+        if (element && typeof value === "string") {
+          element.value = element.matches("[data-list]") && Array.isArray(value) ? value.join("\n") : value;
+        } else if (element && Array.isArray(value) && element.matches("[data-list]")) {
+          element.value = value.join("\n");
+        }
+      }
+    }
+  }
+
+  function renderFiles(files) {
+    fileList.replaceChildren();
+    for (const file of files) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "underline";
+      button.textContent = `${file.name} (${Math.ceil(file.byteSize / 1024)} KB)`;
+      button.addEventListener("click", async () => {
+        try {
+          const response = await fetch(`/api/onboarding/files/${encodeURIComponent(file.id)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error("File download failed.");
+          const blobUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = file.name;
+          link.click();
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          fileStatus.textContent = "The file could not be downloaded.";
+        }
+      });
+      item.append(button);
+      fileList.append(item);
+    }
+  }
+
+  async function save(action = "save") {
+    statusLabel.textContent = "Saving…";
+    try {
+      const result = await api("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, data: formData() })
+      });
+      statusLabel.textContent = action === "submit" ? "Your onboarding has been submitted." : "Progress saved.";
+      if (action === "submit") {
+        form.querySelectorAll("input,textarea,select,button").forEach((element) => { element.disabled = true; });
+      }
+      return result;
+    } catch (error) {
+      statusLabel.textContent = error.message;
+      return null;
+    }
+  }
+
+  form.addEventListener("input", () => {
+    window.clearTimeout(form.saveTimer);
+    form.saveTimer = window.setTimeout(() => save("save"), 1200);
+  });
+  document.querySelector("#save-button").addEventListener("click", () => save("save"));
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    window.clearTimeout(form.saveTimer);
+    await save("submit");
+  });
+  document.querySelector("#file-input").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    fileStatus.textContent = "Uploading…";
+    try {
+      await api("/api/onboarding/files", {
+        method: "POST",
+        headers: { "Content-Type": file.type, "X-File-Name": file.name },
+        body: file
+      });
+      const updated = await api("/api/onboarding");
+      renderFiles(updated.files);
+      fileStatus.textContent = "File uploaded.";
+    } catch (error) {
+      fileStatus.textContent = error.message;
+    } finally {
+      event.target.value = "";
+    }
+  });
+
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    showError("This private onboarding link is invalid. Open the latest onboarding email or contact Northmark.");
+  } else {
+    api("/api/onboarding").then((result) => {
+      allowedPages = packagePageLimits[result.order.packageId] ?? 4;
+      document.querySelector("#order-summary").textContent =
+        `Package: ${result.order.packageId} · Select up to ${allowedPages} pages.`;
+      form.querySelectorAll('input[name="pages"]').forEach((input) => {
+        input.disabled = !input.checked && result.submission.data.pages?.length >= allowedPages;
+        input.addEventListener("change", () => {
+          const selected = form.querySelectorAll('input[name="pages"]:checked').length;
+          form.querySelectorAll('input[name="pages"]').forEach((choice) => {
+            choice.disabled = !choice.checked && selected >= allowedPages;
+          });
+        });
+      });
+      fillForm(result.submission.data);
+      renderFiles(result.files);
+      if (result.order.onboardingStatus === "submitted") {
+        form.querySelectorAll("input,textarea,select,button").forEach((element) => { element.disabled = true; });
+        statusLabel.textContent = "Your onboarding has already been submitted.";
+      }
+      app.classList.remove("hidden");
+    }).catch((error) => showError(error.message));
+  }
+</script>
