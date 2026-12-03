@@ -18,6 +18,9 @@
     }
   ],
   "vars": {
-    "SITE_URL": "https://staging.northmarkweb.org"
+    "SITE_URL": "https://staging.northmarkweb.org",
+    "NORTHMARK_OWNER_EMAIL": "foster.stockton@yahoo.com",
+    "CF_ACCESS_TEAM_DOMAIN": "spring-sound-dd2c.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "262735d6949b244481a257af41b4682422aafd2c77e2687c796fdcc79b1c1168"
   }
 }
