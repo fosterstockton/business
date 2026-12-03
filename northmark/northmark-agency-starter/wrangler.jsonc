@@ -1,19 +1,23 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "northmark-agency-local",
+  "name": "northmark-staging",
+  "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-11-19",
   "d1_databases": [
     {
       "binding": "NORTHMARK_DB",
-      "database_name": "northmark-local",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "northmark-staging",
+      "database_id": "77fe914f-b872-4e13-945a-649eba271b98",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "NORTHMARK_UPLOADS",
-      "bucket_name": "northmark-customer-files"
+      "bucket_name": "northmark-customer-files-staging"
     }
-  ]
+  ],
+  "vars": {
+    "SITE_URL": "https://staging.northmarkweb.org"
+  }
 }
