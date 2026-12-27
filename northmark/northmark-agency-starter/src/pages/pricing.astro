@@ -81,70 +81,7 @@ const plans = [
 </BaseLayout>
 
 <script>
-  const status = document.querySelector<HTMLElement>("#checkout-status");
-  const checkoutButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-checkout]"));
+  import { initPricingCheckout } from "../scripts/pricing-checkout.js";
 
-  if (status) {
-    if (new URLSearchParams(window.location.search).get("checkout") === "cancelled") {
-      status.textContent = "Checkout was canceled. No payment confirmation was received; you can try again whenever you're ready.";
-    }
-
-    for (const button of checkoutButtons) {
-      button.addEventListener("click", async () => {
-        const kind = button.dataset.checkout;
-        const identifier = button.dataset.identifier;
-        if (!status || !identifier || (kind !== "package" && kind !== "maintenance")) return;
-
-        for (const item of checkoutButtons) item.disabled = true;
-        status.textContent = "Connecting to secure Stripe Checkout…";
-
-        const storageKey = `northmark-checkout-${kind}-${identifier}`;
-        let requestId;
-        try {
-          requestId = sessionStorage.getItem(storageKey);
-          if (!requestId) {
-            requestId = crypto.randomUUID();
-            sessionStorage.setItem(storageKey, requestId);
-          }
-        } catch {
-          status.textContent = "We couldn't safely prepare checkout. Please try again or contact Northmark.";
-          for (const item of checkoutButtons) item.disabled = false;
-          return;
-        }
-
-        try {
-          const response = await fetch(`/api/checkout/${kind}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Idempotency-Key": requestId
-            },
-            body: JSON.stringify(kind === "package" ? { package: identifier } : { plan: identifier })
-          });
-          const result = await response.json();
-
-          if (!response.ok || typeof result.url !== "string") {
-            if (response.status === 409) sessionStorage.removeItem(storageKey);
-            status.textContent = typeof result.error === "string"
-              ? result.error
-              : "We couldn't start checkout. Please try again or contact Northmark.";
-            return;
-          }
-
-          const checkoutUrl = new URL(result.url);
-          if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.stripe.com") {
-            status.textContent = "We couldn't open secure checkout. Please contact Northmark.";
-            return;
-          }
-
-          sessionStorage.removeItem(storageKey);
-          window.location.assign(checkoutUrl.href);
-        } catch {
-          status.textContent = "We couldn't connect to checkout. Please check your connection and try again.";
-        } finally {
-          for (const item of checkoutButtons) item.disabled = false;
-        }
-      });
-    }
-  }
+  initPricingCheckout(document, window);
 </script>
