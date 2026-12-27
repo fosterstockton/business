@@ -150,7 +150,8 @@ async function reserveCheckout(database, kind, requestId, identifier, price) {
 export async function handleCheckout(request, env, kind, { stripeFactory = createStripeClient } = {}) {
   if (request.method !== "POST") return methodNotAllowed();
 
-  if (env.SITE_URL === "https://staging.northmarkweb.org") {
+  const requestHost = new URL(request.url).hostname;
+  if (requestHost === "staging.northmarkweb.org" || requestHost.endsWith(".northmark-staging.pages.dev")) {
     const requiredPriceNames = [
       "STARTER_PRICE_ID",
       "BUSINESS_PRICE_ID",
