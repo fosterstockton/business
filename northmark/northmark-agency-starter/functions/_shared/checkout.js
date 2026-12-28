@@ -150,28 +150,6 @@ async function reserveCheckout(database, kind, requestId, identifier, price) {
 export async function handleCheckout(request, env, kind, { stripeFactory = createStripeClient } = {}) {
   if (request.method !== "POST") return methodNotAllowed();
 
-  const requestHost = new URL(request.url).hostname;
-  if (requestHost === "staging.northmarkweb.org" || requestHost.endsWith(".northmark-staging.pages.dev")) {
-    const requiredPriceNames = [
-      "STARTER_PRICE_ID",
-      "BUSINESS_PRICE_ID",
-      "PROFESSIONAL_PRICE_ID",
-      "STARTER_MAINTENANCE_PRICE_ID",
-      "BUSINESS_MAINTENANCE_PRICE_ID",
-      "PROFESSIONAL_MAINTENANCE_PRICE_ID"
-    ];
-    console.info("Northmark staging checkout binding diagnostic", {
-      siteUrlPresent: typeof env.SITE_URL === "string" && env.SITE_URL.trim().length > 0,
-      databasePresent: Boolean(env.NORTHMARK_DB),
-      stripeTestKeyPresent: typeof env.STRIPE_SECRET_KEY === "string" && env.STRIPE_SECRET_KEY.trim().length > 0,
-      stripeTestKeyHasExpectedPrefix: isTestSecretKey(env.STRIPE_SECRET_KEY),
-      priceBindings: Object.fromEntries(requiredPriceNames.map((name) => [
-        name,
-        typeof env[name] === "string" && env[name].trim().length > 0
-      ]))
-    });
-  }
-
   if (!env.SITE_URL || !env.NORTHMARK_DB || !isTestSecretKey(env.STRIPE_SECRET_KEY)) {
     return jsonResponse({ error: "Checkout is not configured yet. Please contact Northmark." }, 503);
   }
